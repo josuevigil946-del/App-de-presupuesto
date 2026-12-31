@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Presupuesto</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Mi Presupuesto</h1>
+      <p id="balance-total">$0.00</p>
+    </header>
+
+    <section class="card">
+      <h2>Nuevo movimiento</h2>
+      <form id="form-movimiento">
+        <input type="text" id="descripcion" placeholder="Descripción (ej. Gasolina, Almuerzo)" required>
+        <input type="number" id="monto" placeholder="Monto" step="0.01" required>
+        <select id="tipo">
+          <option value="ingreso">Ingreso</option>
+          <option value="gasto">Gasto</option>
+        </select>
+        <button type="submit">Agregar</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Movimientos</h2>
+      <ul id="lista-movimientos"></ul>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>G

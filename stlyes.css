@@ -224,3 +224,25 @@ body {
   font-size: 0.9rem;
   padding: 16px 0;
 }
+.chart-container {
+  position: relative;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.btn-secundario {
+  background: transparent;
+  border: 1px solid #38bdf8;
+  color: #38bdf8;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-secundario:hover {
+  background-color: #38bdf8;
+  color: #0f172a;
+}

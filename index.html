@@ -3,77 +3,399 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>App Presupuesto</title>
+  <title>Presupuesto Pro | Dashboard Financiero</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="container">
-    <header class="header">
-      <h1>Mi Presupuesto</h1>
-      <div class="balance-card">
-        <span class="label">Balance actual</span>
-        <p id="balance-total" class="balance-amount">$0.00</p>
+  <div class="app-shell">
+    <!-- Cabecera principal -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">$</div>
+        <div>
+          <h1>Presupuesto Pro</h1>
+          <p class="subtitle">Control financiero mensual, metas y regla 50/30/20</p>
+        </div>
       </div>
-      <div class="resumen-grid">
-        <div class="resumen-item ingreso">
-          <span>Ingresos</span>
-          <strong id="total-ingresos">$0.00</strong>
+
+      <div class="topbar-controls">
+        <div class="month-picker" aria-label="Selector de mes">
+          <button type="button" id="btn-mes-anterior" class="icon-btn" title="Mes anterior">&lsaquo;</button>
+          <span id="mes-actual-label"></span>
+          <button type="button" id="btn-mes-siguiente" class="icon-btn" title="Mes siguiente">&rsaquo;</button>
+          <button type="button" id="btn-mes-hoy" class="btn-chip-hoy" title="Volver al mes actual">Hoy</button>
         </div>
-        <div class="resumen-item gasto">
-          <span>Gastos</span>
-          <strong id="total-gastos">$0.00</strong>
-        </div>
+
+        <!-- Caja extra: Opciones extras -->
+        <details class="extras-box" id="menu-opciones-extras">
+          <summary class="btn btn-outline extras-summary">
+            <span>Opciones extras</span>
+            <span class="extras-caret" aria-hidden="true">&#9662;</span>
+          </summary>
+          <div class="extras-panel">
+            <p class="extras-title">Opciones extras</p>
+            <button type="button" id="btn-exportar-csv" class="extras-item">Exportar CSV (todo)</button>
+            <button type="button" id="btn-exportar-csv-mes" class="extras-item">Exportar CSV del mes</button>
+            <button type="button" id="btn-exportar-json" class="extras-item">Respaldo JSON</button>
+            <label for="input-importar-json" class="extras-item file-label">Restaurar respaldo JSON</label>
+            <input type="file" id="input-importar-json" accept=".json" hidden>
+            <hr class="extras-divider">
+            <button type="button" id="btn-reset-total" class="extras-item extras-danger">Borrar todos los datos</button>
+          </div>
+        </details>
       </div>
     </header>
 
-    <section class="card">
-      <h2>Nuevo movimiento</h2>
-      <form id="form-movimiento" class="form-grid">
-        <input type="text" id="descripcion" placeholder="Descripción (ej. Gasolina, Almuerzo)" required>
-        <input type="number" id="monto" placeholder="Monto ($)" step="0.01" min="0.01" required>
+    <!-- Navegación por pestañas -->
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="resumen" role="tab">Resumen</button>
+      <button type="button" class="tab-btn" data-tab="movimientos" role="tab">Movimientos</button>
+      <button type="button" class="tab-btn" data-tab="presupuestos" role="tab">Presupuestos</button>
+      <button type="button" class="tab-btn" data-tab="metas" role="tab">Fijos y Metas</button>
+    </nav>
 
-        <select id="tipo">
-          <option value="ingreso">Ingreso</option>
-          <option value="gasto" selected>Gasto</option>
-        </select>
+    <!-- PESTAÑA 1: RESUMEN EJECUTIVO -->
+    <section id="tab-resumen" class="tab-panel active">
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Ingresos del mes</span>
+          <strong id="kpi-ingresos" class="kpi-value text-green">$0.00</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Gastos y descuentos</span>
+          <strong id="kpi-gastos" class="kpi-value text-red">$0.00</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Balance disponible</span>
+          <strong id="kpi-balance" class="kpi-value">$0.00</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Tasa de ahorro</span>
+          <strong id="kpi-tasa-ahorro" class="kpi-value text-accent">0.0%</strong>
+          <small id="kpi-diff-presupuesto" class="kpi-hint">Sin topes configurados</small>
+        </article>
+      </div>
 
-        <select id="categoria">
-          <option value="Trabajo / Ruta">Trabajo / Ruta</option>
-          <option value="Comida">Comida</option>
-          <option value="Transporte / Moto">Transporte / Moto</option>
-          <option value="Estudio">Estudio</option>
-          <option value="Hogar">Hogar</option>
-          <option value="Otros">Otros</option>
-        </select>
+      <div class="dashboard-grid">
+        <article class="panel">
+          <div class="panel-header">
+            <h2>Regla 50 / 30 / 20</h2>
+            <span class="badge">Ideal vs. Real</span>
+          </div>
+          <div id="regla-503020-body" class="rule-list"></div>
+          <p class="helper-note">
+            Se calcula sobre tu ingreso neto (descontando categorías marcadas como <em>Descuento de ley</em>). <strong>Ahorro</strong> suma tu categoría de ahorro más el balance libre positivo del mes.
+          </p>
+        </article>
 
-        <button type="submit" class="btn-primary">Agregar movimiento</button>
-      </form>
+        <article class="panel">
+          <div class="panel-header">
+            <h2>Distribución de gastos</h2>
+            <span class="badge">Por categoría</span>
+          </div>
+          <div class="chart-box chart-doughnut">
+            <canvas id="chart-categorias"></canvas>
+            <p id="msg-sin-gastos-chart" class="empty-msg">Registra un gasto en este mes para ver el gráfico.</p>
+          </div>
+        </article>
+      </div>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Presupuesto vs. Gasto real</h2>
+          <span id="kpi-total-presupuesto" class="badge">Tope mensual: $0.00</span>
+        </div>
+        <div class="chart-box chart-bar">
+          <canvas id="chart-vs-real"></canvas>
+          <p id="msg-sin-datos-vs" class="empty-msg">Agrega categorías en Presupuestos o registra gastos para ver la comparativa.</p>
+        </div>
+      </article>
     </section>
 
-    <section class="card">
-      <div class="movimientos-header">
-        <h2>Gastos por categoría</h2>
-        <button type="button" id="btn-exportar" class="btn-secundario">Exportar CSV</button>
+    <!-- PESTAÑA 2: MOVIMIENTOS -->
+    <section id="tab-movimientos" class="tab-panel">
+      <div class="movimientos-layout">
+        <article class="panel">
+          <div class="panel-header">
+            <h2 id="mov-form-titulo">Nuevo movimiento</h2>
+          </div>
+          <form id="form-movimiento" class="stack-form">
+            <input type="hidden" id="mov-edit-id">
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="mov-tipo">Tipo</label>
+                <select id="mov-tipo">
+                  <option value="gasto">Gasto / Descuento</option>
+                  <option value="ingreso">Ingreso</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="mov-fecha">Fecha</label>
+                <input type="date" id="mov-fecha" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="mov-descripcion">Descripción</label>
+              <input
+                type="text"
+                id="mov-descripcion"
+                list="datalist-descripciones"
+                placeholder="Ej. Recibo de luz, Supermercado, Salario"
+                required
+              >
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="mov-monto">Monto (USD)</label>
+                <input type="number" id="mov-monto" step="0.01" min="0.01" placeholder="0.00" required>
+              </div>
+              <div class="field">
+                <label for="mov-categoria">Categoría</label>
+                <input
+                  type="text"
+                  id="mov-categoria"
+                  list="datalist-categorias-mov"
+                  placeholder="Elige o escribe una nueva"
+                  autocomplete="off"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="mov-notas">Notas (opcional)</label>
+              <input type="text" id="mov-notas" placeholder="Detalle corto o referencia">
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-mov-submit" class="btn btn-primary">Guardar movimiento</button>
+              <button type="button" id="btn-mov-cancelar" class="btn btn-ghost hidden">Cancelar edición</button>
+            </div>
+            <p class="field-hint">Si escribes una categoría nueva, se agrega automáticamente a tu pestaña de Presupuestos para que puedas editarla.</p>
+          </form>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header wrap-gap">
+            <div>
+              <h2>Movimientos del mes</h2>
+              <small id="contador-movimientos" class="muted">0 registros</small>
+            </div>
+            <div class="filters-bar">
+              <input type="search" id="filtro-busqueda" placeholder="Buscar...">
+              <select id="filtro-tipo">
+                <option value="todos">Todos</option>
+                <option value="ingreso">Ingresos</option>
+                <option value="gasto">Gastos / Descuentos</option>
+              </select>
+              <select id="filtro-categoria">
+                <option value="todas">Todas las categorías</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="subtotal-filtrado" class="subtotal-bar hidden"></div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Descripción</th>
+                  <th>Categoría</th>
+                  <th class="text-right">Monto</th>
+                  <th class="text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-movimientos"></tbody>
+            </table>
+          </div>
+          <p id="msg-sin-movimientos" class="empty-msg">No hay movimientos registrados en este mes.</p>
+        </article>
       </div>
-      <div class="chart-container">
-        <canvas id="grafico-categorias"></canvas>
-      </div>
-      <p id="mensaje-sin-gastos" class="mensaje-vacio">Agrega al menos un gasto para ver el gráfico.</p>
     </section>
 
-    <section class="card">
-      <div class="movimientos-header">
-        <h2>Movimientos</h2>
-        <select id="filtro-tipo" class="filtro-select">
-          <option value="todos">Todos</option>
-          <option value="ingreso">Solo Ingresos</option>
-          <option value="gasto">Solo Gastos</option>
-        </select>
-      </div>
-      <ul id="lista-movimientos" class="lista-movimientos"></ul>
-      <p id="mensaje-vacio" class="mensaje-vacio">Aún no hay movimientos registrados.</p>
+    <!-- PESTAÑA 3: PRESUPUESTOS (100% PERSONALIZABLE) -->
+    <section id="tab-presupuestos" class="tab-panel">
+      <article class="panel">
+        <div class="panel-header wrap-gap">
+          <div>
+            <h2>Categorías de gasto y presupuestos</h2>
+            <p class="subtitle">Empieza desde cero: agrega tus categorías, renómbralas o edita su grupo y tope mensual en cualquier momento.</p>
+          </div>
+          <span id="resumen-presupuestos-totales" class="badge">Ejecutado: $0.00 / $0.00</span>
+        </div>
+
+        <form id="form-nueva-cat-gasto" class="inline-cat-form">
+          <input
+            type="text"
+            id="nueva-cat-nombre"
+            list="datalist-sugerencias-gasto"
+            placeholder="Nombre de categoría (ej. Luz, Agua, Internet)"
+            autocomplete="off"
+            required
+          >
+          <select id="nueva-cat-grupo">
+            <option value="necesidad">Necesidades (50%)</option>
+            <option value="deseo">Deseos (30%)</option>
+            <option value="ahorro">Ahorro (20%)</option>
+            <option value="deduccion">Descuento de ley</option>
+          </select>
+          <input
+            type="number"
+            id="nueva-cat-tope"
+            min="0"
+            step="0.01"
+            placeholder="Tope $ (opcional)"
+          >
+          <button type="submit" class="btn btn-primary btn-sm">Agregar categoría</button>
+        </form>
+
+        <div class="suggestions-box" id="box-sugerencias-gasto">
+          <span class="suggestions-label">Sugerencias (clic para añadir sin monto fijo):</span>
+          <div id="chips-sugerencias-gasto" class="chips-row"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="min-width: 180px;">Categoría (editable)</th>
+                <th style="min-width: 165px;">Clasificación</th>
+                <th class="text-right">Tope mensual ($)</th>
+                <th class="text-right">Real gastado</th>
+                <th class="text-right">Disponible</th>
+                <th style="min-width: 165px;">Estado</th>
+                <th class="text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-presupuestos"></tbody>
+            <tfoot id="tfoot-presupuestos"></tfoot>
+          </table>
+        </div>
+        <p id="msg-sin-presupuestos" class="empty-msg">Aún no has agregado categorías. Escribe una arriba o pulsa una sugerencia para empezar.</p>
+      </article>
+
+      <!-- Categorías de ingreso editables -->
+      <article class="panel">
+        <div class="panel-header wrap-gap">
+          <div>
+            <h2>Categorías de ingreso</h2>
+            <p class="subtitle">Opcional: personaliza los nombres de tus fuentes de ingreso.</p>
+          </div>
+        </div>
+
+        <form id="form-nueva-cat-ingreso" class="inline-cat-ingreso-form">
+          <input
+            type="text"
+            id="nueva-cat-ingreso-nombre"
+            list="datalist-sugerencias-ingreso"
+            placeholder="Ej. Salario mensual, Comisiones, Ingresos extra"
+            autocomplete="off"
+            required
+          >
+          <button type="submit" class="btn btn-outline btn-sm">Agregar</button>
+        </form>
+
+        <div class="suggestions-box" id="box-sugerencias-ingreso">
+          <span class="suggestions-label">Sugerencias:</span>
+          <div id="chips-sugerencias-ingreso" class="chips-row"></div>
+        </div>
+
+        <ul id="lista-cat-ingreso" class="editable-chips-list"></ul>
+      </article>
     </section>
-  </main>
+
+    <!-- PESTAÑA 4: FIJOS Y METAS -->
+    <section id="tab-metas" class="tab-panel">
+      <div class="dashboard-grid">
+        <article class="panel">
+          <div class="panel-header wrap-gap">
+            <div>
+              <h2>Plantilla de fijos mensuales</h2>
+              <p class="subtitle">Registra recibos, salario o descuentos repetitivos para cargarlos en un clic.</p>
+            </div>
+            <button type="button" id="btn-cargar-fijos" class="btn btn-primary btn-sm">Cargar al mes actual</button>
+          </div>
+
+          <form id="form-fijo" class="inline-grid-form">
+            <input
+              type="text"
+              id="fijo-descripcion"
+              list="datalist-descripciones"
+              placeholder="Ej. Recibo de agua, AFP"
+              required
+            >
+            <input type="number" id="fijo-monto" step="0.01" min="0.01" placeholder="Monto" required>
+            <select id="fijo-tipo">
+              <option value="gasto">Gasto</option>
+              <option value="ingreso">Ingreso</option>
+            </select>
+            <input
+              type="text"
+              id="fijo-categoria"
+              list="datalist-categorias-fijo"
+              placeholder="Categoría"
+              autocomplete="off"
+              required
+            >
+            <input type="number" id="fijo-dia" min="1" max="31" placeholder="Día" value="1" title="Día del mes" required>
+            <button type="submit" class="btn btn-outline btn-sm">Añadir fijo</button>
+          </form>
+
+          <ul id="lista-fijos" class="compact-list"></ul>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Metas de ahorro</h2>
+              <p class="subtitle">Define objetivos concretos y suma aportes desde cada tarjeta.</p>
+            </div>
+          </div>
+
+          <form id="form-meta" class="stack-form">
+            <div class="form-row-2">
+              <div class="field">
+                <label for="meta-nombre">Nombre de la meta</label>
+                <input type="text" id="meta-nombre" placeholder="Ej. Fondo de emergencia" required>
+              </div>
+              <div class="field">
+                <label for="meta-fecha">Fecha objetivo</label>
+                <input type="date" id="meta-fecha">
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="meta-objetivo">Monto objetivo ($)</label>
+                <input type="number" id="meta-objetivo" step="0.01" min="0.01" placeholder="0.00" required>
+              </div>
+              <div class="field">
+                <label for="meta-actual">Ahorrado inicial ($)</label>
+                <input type="number" id="meta-actual" step="0.01" min="0" placeholder="0.00">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Crear meta</button>
+          </form>
+
+          <div id="grid-metas" class="goals-grid"></div>
+          <p id="msg-sin-metas" class="empty-msg">Todavía no has creado metas de ahorro.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- Sugerencias de autocompletado -->
+  <datalist id="datalist-descripciones"></datalist>
+  <datalist id="datalist-categorias-mov"></datalist>
+  <datalist id="datalist-categorias-fijo"></datalist>
+  <datalist id="datalist-sugerencias-gasto"></datalist>
+  <datalist id="datalist-sugerencias-ingreso"></datalist>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="app.js"></script>

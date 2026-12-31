@@ -1,10 +1,6 @@
 const STORAGE_KEY = 'app_presupuesto_movimientos';
 
 // Elementos del DOM
-const btnExportar = document.getElementById('btn-exportar');
-const canvasGrafico = document.getElementById('grafico-categorias');
-const mensajeSinGastos = document.getElementById('mensaje-sin-gastos');
-let graficoCategorias = null;
 const form = document.getElementById('form-movimiento');
 const inputDescripcion = document.getElementById('descripcion');
 const inputMonto = document.getElementById('monto');
@@ -18,8 +14,13 @@ const balanceTotalEl = document.getElementById('balance-total');
 const totalIngresosEl = document.getElementById('total-ingresos');
 const totalGastosEl = document.getElementById('total-gastos');
 
-// Estado inicial (cargar de localStorage o iniciar vacío)
+const btnExportar = document.getElementById('btn-exportar');
+const canvasGrafico = document.getElementById('grafico-categorias');
+const mensajeSinGastos = document.getElementById('mensaje-sin-gastos');
+
+// Estado inicial
 let movimientos = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+let graficoCategorias = null;
 
 function guardarEnStorage() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(movimientos));
@@ -83,6 +84,7 @@ function renderizarMovimientos() {
     listaMovimientos.appendChild(li);
   });
 }
+
 function actualizarGrafico() {
   const gastos = movimientos.filter((m) => m.tipo === 'gasto');
 
@@ -99,7 +101,6 @@ function actualizarGrafico() {
   canvasGrafico.style.display = 'block';
   mensajeSinGastos.style.display = 'none';
 
-  // Sumar montos por categoría
   const totalesPorCategoria = {};
   gastos.forEach((g) => {
     totalesPorCategoria[g.categoria] = (totalesPorCategoria[g.categoria] || 0) + g.monto;
@@ -182,8 +183,7 @@ listaMovimientos.addEventListener('click', (e) => {
 // Filtrar lista
 selectFiltro.addEventListener('change', renderizarMovimientos);
 
-// Carga inicial
-actualizarUI();
+// Exportar CSV
 btnExportar.addEventListener('click', () => {
   if (movimientos.length === 0) {
     alert('No hay movimientos para exportar.');
@@ -209,3 +209,6 @@ btnExportar.addEventListener('click', () => {
   enlace.click();
   URL.revokeObjectURL(url);
 });
+
+// Carga inicial
+actualizarUI();

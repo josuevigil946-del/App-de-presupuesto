@@ -31,7 +31,7 @@
       <form id="form-movimiento" class="form-grid">
         <input type="text" id="descripcion" placeholder="Descripción (ej. Gasolina, Almuerzo)" required>
         <input type="number" id="monto" placeholder="Monto ($)" step="0.01" min="0.01" required>
-        
+
         <select id="tipo">
           <option value="ingreso">Ingreso</option>
           <option value="gasto" selected>Gasto</option>
@@ -50,8 +50,7 @@
       </form>
     </section>
 
-    <section class="card">.
-        <section class="card">
+    <section class="card">
       <div class="movimientos-header">
         <h2>Gastos por categoría</h2>
         <button type="button" id="btn-exportar" class="btn-secundario">Exportar CSV</button>
@@ -61,6 +60,8 @@
       </div>
       <p id="mensaje-sin-gastos" class="mensaje-vacio">Agrega al menos un gasto para ver el gráfico.</p>
     </section>
+
+    <section class="card">
       <div class="movimientos-header">
         <h2>Movimientos</h2>
         <select id="filtro-tipo" class="filtro-select">
@@ -73,7 +74,8 @@
       <p id="mensaje-vacio" class="mensaje-vacio">Aún no hay movimientos registrados.</p>
     </section>
   </main>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
